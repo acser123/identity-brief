@@ -2,6 +2,7 @@ const html=HTML_CONTENT
 export default {async fetch(r,{DB}){
 const path=new URL(r.url).pathname
 if(path==='/')return new Response(html,{headers:{'content-type':'text/html;charset=utf-8'}})
+if(path==='/history')return Response.json(TREND_HISTORY)
 if(path==='/signals')return signals(r,DB)
 if(path==='/manual')return manual(r,DB)
 if(path!='/issues')return new Response('',{status:404})

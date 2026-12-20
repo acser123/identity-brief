@@ -18,6 +18,8 @@ details footer{color:#526078}
 @media(max-width:800px){nav{gap:0 14px}nav button{font-size:14px}summary{font-size:16px;gap:5px;flex-wrap:wrap}summary div{flex:1;min-width:55%}details>div{padding-left:12px}details p{margin:0}#dateLine{flex-wrap:wrap}}
 @media(max-width:1050px){nav{gap:0 12px}strong{margin-right:auto}nav label{margin-left:0}nav input{width:125px}}
 @media(max-width:800px){nav strong{width:100%;margin-top:5px}nav button{order:1;font-size:13px}nav label{order:2;width:100%;margin-bottom:10px}nav input{width:100%}nav{justify-content:space-between;gap:0 4px}summary div{overflow-wrap:anywhere}}
+.periods{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}.periods button,details button{font-size:14px;padding:10px 14px;border:1px solid #d6deea;border-radius:8px}.periods [aria-pressed=true]{background:#155ee6;color:white;border-color:#155ee6}summary small{color:#506481;letter-spacing:0;white-space:pre;font-size:14px;margin-left:auto}summary small+span{margin-left:0}details button{margin-top:16px}details footer{margin-left:0}details p{margin:0 0 10px}
+@media(max-width:800px){summary small{order:5;width:100%;margin-left:36px}.periods button{padding:9px}}
 </style>
 <nav><strong><svg viewBox="0 0 40 44" fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round"><path d="M3 24C-2 -3 39 -5 37 22M7 32C10 22 4 14 16 10Q30 6 32 21L31 34M11 37C17 24 9 16 19 15Q26 14 26 23L25 31M25 36L24 40M20 21Q21 32 17 41"/></svg>Identity Brief</strong><button class=on>Latest</button><button>Archive</button><button id=saved>Saved</button><button>Trends</button><button>Sources</button><label><svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg><input type=search placeholder="Search stories…" aria-label="Search stories"></label></nav>
 <header><canvas></canvas><section><small>IAM & IDENTITY SECURITY</small><h1>Morning Brief</h1><footer id=dateLine></footer></section></header>
@@ -34,23 +36,28 @@ g.beginPath();g.arc(w*x,h*y,1.1+1.6*x,0,7);g.fill()
 wave();onresize=wave
 const bookmark='M6 3H18V21L12 17L6 21Z',icon=(d,f='none')=>'<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" fill="'+f+'"><path d="'+d+'"/></svg>'
 saved.insertAdjacentHTML('afterbegin',icon(bookmark))
-let db={},mode=location.hash==='#sources'?4:location.hash==='#trends'?3:0,marks=JSON.parse(localStorage.marks||'[]'),search=$('input'),filter=$('select'),tabs=[...document.querySelectorAll('nav button')]
+let db={},mode=location.hash==='#sources'?4:location.hash.startsWith('#trends')?3:0,marks=JSON.parse(localStorage.marks||'[]'),search=$('input'),filter=$('select'),tabs=[...document.querySelectorAll('nav button')]
 const fmt=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{dateStyle:'full'})
 function art(i){
 let color=['#1470eb','#6733cb','#037f8c','#ad4925'][i],d=['M8 11V8A4 4 0 0 1 16 8V11M5 11H19V22H5ZM12 15V18','M12 2L21 6V12Q20 19 12 22Q4 19 3 12V6ZM8 12L11 15L16 9','M12 14A6 6 0 1 1 15 17L10 22H3V16L10 9M16 7L17 8','M2 5H22V19H2ZM5 15Q8 10 11 15M6 9A2 2 0 1 0 10 9A2 2 0 1 0 6 9M14 10H19M14 14H18'][i]
 return '<svg viewBox="0 0 200 138" preserveAspectRatio="xMidYMid slice"><rect width="200" height="138" fill="#091632"/><g stroke="'+color+'" fill="none">'+Array.from({length:34},(_,n)=>'<path d="M0 '+n*5+'H'+(n*17%58)+'l24 -24H200" opacity=".58"/><circle cx="100" cy="69" r="'+(36+n*2.7)+'" opacity=".5"/>').join('')+'<circle cx="100" cy="69" r="43" fill="'+color+'" stroke="#ffffff80"/></g><path transform="translate(68 35) scale(2.7)" fill="none" stroke="white" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" d="'+d+'"/></svg>'
 }
 const themes=[
+['Digital identity and wallets','Digital IDs and wallets let people present credentials to public and private services.',/digital (id\b|identit|wallet)|identity wallet|id wallet|eudi|mobile driver|national id\b|eidas|verifiable credential/i],
+['Password and credential security','Coverage includes password policies, credential leaks and the theft of login details.',/\bpasswords?\b|credential (theft|stuffing|leak|steal|phish|harvest)|stolen credentials|steal.{0,30}credentials|infostealer/i],
+['Multifactor authentication','Coverage includes deployments, enforcement and attempts to bypass additional sign-in factors.',/\b(mfa|2fa|otp)\b|multi.factor|multifactor|two.factor|one.time password/i],
+['Age verification','Services face new requirements to verify age while limiting the personal data they collect.',/age (verification|assurance|checks?|estimation)|verify age/i],
+['Account takeover','Attackers gain control of accounts through stolen credentials, sessions or recovery processes.',/account takeover|account hijack|hijack.{0,30}accounts?|compromised accounts?|accounts? compromised/i],
 ['IAM mergers and acquisitions','Acquisitions can change vendor ownership, integrations and support plans.',/mergers & acquisitions/i],
 ['IAM and CIAM product releases','Vendor announcements describe changes to product capabilities and availability. Check release status before adoption.',/product announcements/i],
 ['Developer and machine credentials','Access keys and tokens can carry permissions across build systems and production services.',/developer token|oauth token|api key|aws (access )?keys?|pypi|service accounts?|workload identit|machine identit|non.human identit|secrets? (theft|leak)/i],
-['Social engineering for account access','Fake interviews and phishing campaigns target people who hold valuable credentials.',/phishing|fake job interview|social engineering|vishing|impersonat/i],
+['Social engineering for account access','Fake interviews and phishing campaigns target people who hold valuable credentials.',/phishing|phaaS|fake job interview|social engineering|vishing|impersonat/i],
 ['Privilege escalation','Flaws can turn ordinary access into administrative control.',/privilege escalation|admin(istrative)? (access|control|takeover)|elevated access|elevat.*privilege/i],
 ['Malicious apps and browser extensions','Untrusted software can capture logins or take over accounts.',/fake .*apps|malicious .*extensions|malicious (add-ons|apps)|rogue apps/i],
-['Authentication bypass','Attackers can circumvent sign-in checks, including second factors.',/authentication bypass|bypass.*(mfa|2fa|authentication)|despite (2fa|mfa)|defeat.*multi.factor/i],
+['Authentication bypass','Attackers can circumvent sign-in checks, including second factors.',/authentication bypass|bypass authentication|auth bypass|bypass.*(mfa|2fa|authentication)|despite (2fa|mfa)|defeat.*multi.factor/i],
 ['Software delivery access','Build and publishing permissions determine who can ship code.',/build systems|pypi|unreviewed code|push malicious code|ci\/cd|publishing tokens|software supply chain/i],
-['Identity platform vulnerabilities','Flaws in sign-in infrastructure can affect multiple connected applications.',/ping identity|okta|entra id|identity provider|keycloak|ad fs/i],
-['Identity verification data exposure','Verification providers hold sensitive documents that can be exposed in a breach.',/identity documents|identity verification|id verification|identity proofing/i],
+['Identity platforms','Changes to sign-in platforms can affect multiple connected applications.',/ping identity|okta|entra id|identity provider|keycloak|ad fs/i],
+['Identity verification and proofing','Identity checks rely on documents, digital evidence and fraud detection.',/identity documents|identity verification|id verification|identity proofing|kyc|verify identit|document fraud/i],
 ['Remote access security','Remote access gateways enforce the boundary between external users and internal resources.',/remote access|vpn|sma1000|zero trust network access/i],
 ['AI service permissions','AI gateways and agents need boundaries on the secrets and actions available to each user.',/litellm|ai (gateway|provider|agent|service)|agentic identit/i],
 ['Passwordless sign-in','Passkeys and security keys change how users prove possession of a credential.',/passkeys?|fido2|webauthn|passwordless/i],
@@ -58,49 +65,91 @@ const themes=[
 ['Identity governance','Access reviews and account lifecycle controls help remove stale permissions.',/access review|identity governance|deprovision|orphaned account|entitlement/i],
 ['Federated access','Consent and trust settings govern access across applications.',/oauth|saml|openid connect|single sign.on|\bsso\b/i],
 ['Account recovery attacks','Help desks and reset flows can become entry points for account takeover.',/help desk|password reset|account recovery|sim swap/i],
-['Biometric authentication','Biometric checks depend on reliable detection of spoofed identities.',/biometric|facial recognition|liveness detection/i]
+['Biometric authentication','Biometric checks depend on reliable detection of spoofed identities.',/biometric|face recognition|facial recognition|liveness detection/i]
 ]
 const eastern=t=>new Date(t).toLocaleDateString('sv-SE',{timeZone:'America/New_York'})
-function ranking(data,today){
-let start=new Date(Date.parse(today)-29*86400000).toISOString().slice(0,10),unique=new Map()
-for(let [date,items] of Object.entries(data))for(let a of items){
-let day=a[5]?eastern(a[5]):date,key=a[6]||a[4].split(/[?#]/)[0].replace(/\/$/,'')
-if(day>=start&&day<=today&&!unique.has(key))unique.set(key,{a,day})
+const periods={'rolling':'Last 30 days','both':'2025–2026','2025':'2025','2026':'2026'}
+let period=location.hash.split('-')[1]
+if(!Object.hasOwn(periods,period))period='rolling'
+let library=[],loaded=false
+function periodHash(){return period==='rolling'?'#trends':'#trends-'+period}
+function publisher(a){return a[3].includes(' · Signal Monitor · ')?'Signal Monitor':a[3]}
+function ranking(data,today,windowName='rolling',archive=[]){
+const rolling=windowName==='rolling'
+let start=rolling?new Date(Date.parse(today)-29*86400000).toISOString().slice(0,10):windowName==='2026'?'2026-01-01':'2025-01-01'
+let end=rolling?today:windowName==='2025'?'2025-12-31':'2026-12-31'
+if(end>today)end=today
+const unique=new Map(),titles=new Set()
+function include(a,day){
+let key=a[6]||(a[3]==='CISA'?a[4]:a[4].split(/[?#]/)[0].replace(/\/$/,''))
+let title=a[1].toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')
+if(unique.has(key)||(!a[6]&&title.length>20&&titles.has(title)))return
+titles.add(title)
+unique.set(key,{a,day})
 }
-let news=[...unique.values()].sort((x,y)=>y.day.localeCompare(x.day))
+for(let [date,title,source,url,id,topic] of archive)include([topic||'',title,'',source,url,null,id],date)
+for(let [date,items] of Object.entries(data))for(let a of items)include(a,a[5]?eastern(a[5]):date)
+let news=[...unique.values()].filter(x=>x.day>=start&&x.day<=end).sort((x,y)=>y.day.localeCompare(x.day))
 let rows=themes.map(([title,summary,re])=>{
-let hits=news.filter(({a})=>re.test((a[6]||['Mergers & acquisitions','Product announcements'].includes(a[0])?a[0]+' ':'')+a[1]+' '+a[2]))
-return {title,summary,hits,sources:new Set(hits.map(x=>x.a[3])).size}
+let hits=news.filter(({a})=>re.test((['Mergers & acquisitions','Product announcements'].includes(a[0])?a[0]+' ':'')+a[1]+(rolling?' '+a[2]:'')))
+return {title,summary,hits,sources:new Set(hits.map(x=>publisher(x.a))).size}
 }).filter(x=>x.hits.length).sort((a,b)=>b.hits.length-a.hits.length||b.sources-a.sources||b.hits[0].day.localeCompare(a.hits[0].day)||a.title.localeCompare(b.title)).slice(0,10)
-return {rows,start,total:news.length}
+return {rows,start,end,total:news.length,news}
 }
 function trends(){
-let today=eastern(Date.now()),{rows,start,total}=ranking(db,today)
+let {rows,start,end,total,news}=ranking(db,eastern(Date.now()),period,library)
 let open=new Set([...list.querySelectorAll('details[open]')].map(d=>d.dataset.topic))
 $('h1').textContent='IAM Trends'
-dateLine.textContent=fmt(start)+' – '+fmt(today)+' ET'
+dateLine.textContent=fmt(start)+' – '+fmt(end)
 $('h2').textContent='Top '+rows.length+' themes'
-count.textContent=total+' articles'
+count.textContent=total.toLocaleString()+' records'
 list.replaceChildren()
 function add(parent,type,txt){
 let el=document.createElement(type);el.textContent=txt;parent.append(el);return el
 }
-add(list,'p','Rolling 30 days · Ranked by distinct article URLs and dashboard records, then publisher count and latest coverage. Keywords in topics, headlines and summaries can match several themes. Multiple reports may cover one event. Dates use publication day when available, otherwise edition day.')
-if(!rows.length)$('h2').textContent='No recent matches'
+const controls=add(list,'div','');controls.className='periods'
+for(let k of ['rolling','both','2025','2026']){
+let b=add(controls,'button',periods[k]);b.setAttribute('aria-pressed',k===period)
+b.onclick=()=>{period=k;history.replaceState(null,'',periodHash());trends();list.querySelector('[aria-pressed=true]').focus({preventScroll:true})}
+}
+if(!loaded)add(list,'p','Historical index unavailable. Showing the current archive only.')
+add(list,'p','Ranked by matching records, then source count and recency. '+(period==='rolling'?'Matches headlines, categories and available summaries.':'Matches headlines and release or deal labels.')+' One record can match several themes. Counts reflect coverage, not incident rates.')
+let totals=new Map()
+for(const x of news){let name=publisher(x.a);totals.set(name,(totals.get(name)||0)+1)}
+let info=add(list,'details','');info.dataset.topic='coverage';info.open=open.has('coverage')
+add(info,'summary','Coverage across '+totals.size+' sources')
+let box=add(info,'div','')
+add(box,'p','The historical scan covers accessible publisher pages through December 20, 2026. Coverage varies by publisher. CISA dates mark addition to its exploited vulnerabilities catalog. Signal Monitor entries retain their review status. Live stories use publication dates or edition dates when unavailable.')
+for(let [name,n] of [...totals].sort((a,b)=>b[1]-a[1]))add(box,'p',name+' · '+n)
+if(!rows.length)$('h2').textContent='No matches'
 rows.forEach(({title,summary,hits,sources},i)=>{
-let d=add(list,'details','');d.dataset.topic=title;d.open=open.has(title)
+let d=add(list,'details','');d.dataset.topic=title
 let s=add(d,'summary','')
-add(s,'b',i+1);add(s,'div',title);add(s,'span',hits.length===1?'Early signal · 1 article':hits.length+' articles')
+add(s,'b',i+1);add(s,'div',title)
+let y=hits.filter(x=>x.day.startsWith('2025')).length
+if(period==='both')add(s,'small','2025 · '+y+'    2026 · '+(hits.length-y))
+add(s,'span',hits.length===1?'Early signal · 1 record':hits.length+' records')
 let body=add(d,'div','')
 add(body,'p',summary)
-for(let {a,day} of hits){
+add(body,'p',sources+' source'+(sources===1?'':'s'))
+let offset=0
+function more(){
+for(let {a,day} of hits.slice(offset,offset+20)){
 let link=add(body,'a',a[1]);link.href=a[4];link.target='_blank';link.rel='noopener'
 add(body,'footer',a[3]+' · '+fmt(day))
 }
+offset+=20
+if(offset<hits.length){
+let next=add(body,'button','Show more records')
+next.onclick=()=>{next.remove();more()}
+}
+}
+d.ontoggle=()=>{if(d.open&&!offset)more()}
+d.open=open.has(title)
 })
 }
 function syncTrends(){
-if(mode===3&&!document.hidden&&!collect.disabled)refresh().catch(()=>dateLine.textContent='Refresh failed · Showing previous results')
+if(mode===3&&!list.querySelector("details[open]")&&!document.hidden&&!collect.disabled)refresh().catch(()=>dateLine.textContent='Refresh failed · Showing previous results')
 }
 setInterval(syncTrends,60000)
 document.addEventListener('visibilitychange',syncTrends)
@@ -183,7 +232,7 @@ list.append(a);n++
 }}
 count.textContent=n;if(!n)list.textContent=mode===2&&!marks.length?'Bookmark a story to save it in this browser.':'No matching stories.'
 }
-tabs.forEach((b,i)=>b.onclick=()=>{mode=i;history.replaceState(null,'',i===4?'#sources':i===3?'#trends':location.pathname);syncTrends();search.value='';filter.selectedIndex=0;render()})
+tabs.forEach((b,i)=>b.onclick=()=>{mode=i;history.replaceState(null,'',i===4?'#sources':i===3?periodHash():location.pathname);syncTrends();search.value='';filter.selectedIndex=0;render()})
 search.oninput=filter.onchange=render
 const collect=$('#collect'),report=$('#report'),meter=$('progress'),stamp=t=>new Date(t).toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',timeZoneName:'short'})
 async function read(url,opts){
@@ -192,6 +241,7 @@ if(!res.ok)throw Error()
 return res.json()
 }
 async function refresh(){
+if(!loaded)try{library=await read('/history');loaded=true}catch{}
 let [issues,extra,signals]=await Promise.all([read('/issues'),read('/manual'),read('/signals')])
 for(let row of signals){
 let a=JSON.parse(row.data)

@@ -2,3 +2,4 @@ dist/
 .openai/
 .env*
 initial-signals.json
+history.json
