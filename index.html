@@ -19,7 +19,7 @@ details footer{color:#526078}
 </style>
 <nav><strong><svg viewBox="0 0 40 44" fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round"><path d="M3 24C-2 -3 39 -5 37 22M7 32C10 22 4 14 16 10Q30 6 32 21L31 34M11 37C17 24 9 16 19 15Q26 14 26 23L25 31M25 36L24 40M20 21Q21 32 17 41"/></svg>Identity Brief</strong><button class=on>Latest</button><button>Archive</button><button id=saved>Saved</button><button>Trends</button><label><svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg><input type=search placeholder="Search stories…" aria-label="Search stories"></label></nav>
 <header><canvas></canvas><section><small>IAM & IDENTITY SECURITY</small><h1>Morning Brief</h1><footer id=dateLine></footer></section></header>
-<main><div class="tools"><button id="collect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11a9 9 0 1 0-2 7M21 4v7h-7"/></svg>Collect now</button><div><div role="status" id="report"></div><progress hidden max="3" aria-label="Collection progress"></progress></div></div><aside><h2>Top stories</h2><div id=count></div><select aria-label="Filter by topic"><option>All topics</option></select></aside><div id=list>Loading editions…</div></main>
+<main><div class="tools"><button id="collect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11a9 9 0 1 0-2 7M21 4v7h-7"/></svg>Collect now</button><div><div role="status" id="report"></div><progress hidden max="4" aria-label="Collection progress"></progress></div></div><aside><h2>Top stories</h2><div id=count></div><select aria-label="Filter by topic"><option>All topics</option></select></aside><div id=list>Loading editions…</div></main>
 <script>
 const $=q=>document.querySelector(q),c=$('canvas'),g=c.getContext('2d')
 function wave(){
@@ -39,6 +39,8 @@ let color=['#1470eb','#6733cb','#037f8c','#ad4925'][i],d=['M8 11V8A4 4 0 0 1 16 
 return '<svg viewBox="0 0 200 138" preserveAspectRatio="xMidYMid slice"><rect width="200" height="138" fill="#091632"/><g stroke="'+color+'" fill="none">'+Array.from({length:34},(_,n)=>'<path d="M0 '+n*5+'H'+(n*17%58)+'l24 -24H200" opacity=".58"/><circle cx="100" cy="69" r="'+(36+n*2.7)+'" opacity=".5"/>').join('')+'<circle cx="100" cy="69" r="43" fill="'+color+'" stroke="#ffffff80"/></g><path transform="translate(68 35) scale(2.7)" fill="none" stroke="white" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" d="'+d+'"/></svg>'
 }
 const themes=[
+['IAM mergers and acquisitions','Acquisitions can change vendor ownership, integrations and support plans.',/mergers & acquisitions/i],
+['IAM and CIAM product releases','Vendor announcements describe changes to product capabilities and availability. Check release status before adoption.',/product announcements/i],
 ['Developer and machine credentials','Access keys and tokens can carry permissions across build systems and production services.',/developer token|oauth token|api key|aws (access )?keys?|pypi|service accounts?|workload identit|machine identit|non.human identit|secrets? (theft|leak)/i],
 ['Social engineering for account access','Fake interviews and phishing campaigns target people who hold valuable credentials.',/phishing|fake job interview|social engineering|vishing|impersonat/i],
 ['Privilege escalation','Flaws can turn ordinary access into administrative control.',/privilege escalation|admin(istrative)? (access|control|takeover)|elevated access|elevat.*privilege/i],
@@ -60,12 +62,12 @@ const eastern=t=>new Date(t).toLocaleDateString('sv-SE',{timeZone:'America/New_Y
 function ranking(data,today){
 let start=new Date(Date.parse(today)-29*86400000).toISOString().slice(0,10),unique=new Map()
 for(let [date,items] of Object.entries(data))for(let a of items){
-let day=a[5]?eastern(a[5]):date,key=a[4].split(/[?#]/)[0].replace(/\/$/,'')
+let day=a[5]?eastern(a[5]):date,key=a[6]||a[4].split(/[?#]/)[0].replace(/\/$/,'')
 if(day>=start&&day<=today&&!unique.has(key))unique.set(key,{a,day})
 }
 let news=[...unique.values()].sort((x,y)=>y.day.localeCompare(x.day))
 let rows=themes.map(([title,summary,re])=>{
-let hits=news.filter(({a})=>re.test(a[1]+' '+a[2]))
+let hits=news.filter(({a})=>re.test((a[6]||['Mergers & acquisitions','Product announcements'].includes(a[0])?a[0]+' ':'')+a[1]+' '+a[2]))
 return {title,summary,hits,sources:new Set(hits.map(x=>x.a[3])).size}
 }).filter(x=>x.hits.length).sort((a,b)=>b.hits.length-a.hits.length||b.sources-a.sources||b.hits[0].day.localeCompare(a.hits[0].day)||a.title.localeCompare(b.title)).slice(0,10)
 return {rows,start,total:news.length}
@@ -81,7 +83,7 @@ list.replaceChildren()
 function add(parent,type,txt){
 let el=document.createElement(type);el.textContent=txt;parent.append(el);return el
 }
-add(list,'p','Rolling 30 days · Ranked by distinct article URLs, then publisher count and latest coverage. Keywords in headlines and summaries can match several themes. Multiple reports may cover one event. Dates use publication day when available, otherwise edition day.')
+add(list,'p','Rolling 30 days · Ranked by distinct article URLs and dashboard records, then publisher count and latest coverage. Keywords in topics, headlines and summaries can match several themes. Multiple reports may cover one event. Dates use publication day when available, otherwise edition day.')
 if(!rows.length)$('h2').textContent='No recent matches'
 rows.forEach(({title,summary,hits,sources},i)=>{
 let d=add(list,'details','');d.dataset.topic=title;d.open=open.has(title)
@@ -112,18 +114,18 @@ dateLine.innerHTML=icon('M3 5H21V21H3ZM3 10H21M8 2V8M16 2V8')+(!mode&&latest?fmt
 $('h2').textContent=q?'Search results':mode?'Stories':'Top stories'
 list.replaceChildren()
 for(let [day,stories] of Object.entries(db)){
-if(!mode&&!q&&day!==latest)break
+if(!mode&&!q&&!filter.selectedIndex&&day!==latest)break
 let group=false
-for(let [topic,title,desc,source,url,published] of stories){
-if(mode===2&&!marks.includes(url)||filter.selectedIndex&&filter.value!==topic||![topic,title,desc,source,day,fmt(day)].join(' ').toLowerCase().includes(q))continue
-if(!group&&(mode||q)){let heading=document.createElement('h3');heading.textContent=fmt(day);list.append(heading);group=true}
+for(let [topic,title,desc,source,url,published,record] of stories){
+if(mode===2&&!marks.includes(record||url)||filter.selectedIndex&&filter.value!==topic||![topic,title,desc,source,day,fmt(day)].join(' ').toLowerCase().includes(q))continue
+if(!group&&(mode||q||filter.selectedIndex)){let heading=document.createElement('h3');heading.textContent=fmt(day);list.append(heading);group=true}
 let i=({'Data breaches':0,Authentication:1,'Access control':2,'Identity verification':3})[topic]??n%4
-let a=document.createElement('article'),yes=marks.includes(url)
+let a=document.createElement('article'),yes=marks.includes(record||url)
 a.innerHTML=art(i)+'<div><span></span><a target="_blank" rel="noopener"></a><p></p><footer><b></b></footer></div><button>'+icon(bookmark,yes?'currentColor':'none')+'</button>'
 let tag=a.querySelector('span');tag.textContent=topic;tag.style.cssText=['color:#175bca;background:#e8f1ff','color:#7536bb;background:#f2eaff','color:#007467;background:#def6f1','color:#a8491a;background:#fff0df'][i]
 let link=a.querySelector('a');link.textContent=title;link.href=url;a.querySelector('p').textContent=desc
 a.querySelector('b').textContent=source==='The Hacker News'?'H':source[0];a.querySelector('footer').append(source+'   ·   '+(published?stamp(published):fmt(day).split(', ')[1]))
-let btn=a.querySelector('button');btn.title=yes?'Remove bookmark':'Save story';btn.className=yes?'on':'';btn.onclick=()=>{marks=yes?marks.filter(v=>v!==url):marks.concat(url);localStorage.marks=JSON.stringify(marks);render()}
+let btn=a.querySelector('button');btn.title=yes?'Remove bookmark':'Save story';btn.className=yes?'on':'';btn.onclick=()=>{marks=yes?marks.filter(v=>v!==(record||url)):marks.concat(record||url);localStorage.marks=JSON.stringify(marks);render()}
 list.append(a);n++
 }}
 count.textContent=n;if(!n)list.textContent=mode===2&&!marks.length?'Bookmark a story to save it in this browser.':'No matching stories.'
@@ -137,7 +139,11 @@ if(!res.ok)throw Error()
 return res.json()
 }
 async function refresh(){
-let [issues,extra]=await Promise.all([read('/issues'),read('/manual')])
+let [issues,extra,signals]=await Promise.all([read('/issues'),read('/manual'),read('/signals')])
+for(let row of signals){
+let a=JSON.parse(row.data)
+if(!Object.values(issues).flat().some(b=>b[4]===a[4]&&b[1]===a[1]))(issues[row.day]??=[]).push(a)
+}
 let seen=new Set(Object.values(issues).flat().map(x=>x[4]))
 for(let row of extra){
 let a=JSON.parse(row.data)
@@ -145,18 +151,18 @@ if(!seen.has(a[4]))(issues[row.day]??=[]).push(a)
 }
 db=Object.fromEntries(Object.keys(issues).sort().reverse().map(k=>[k,issues[k]]))
 filter.length=1
-for(let t of new Set(Object.values(db).flat().map(x=>x[0])))filter.add(new Option(t,t))
+for(let t of new Set(['Product announcements','Mergers & acquisitions',...Object.values(db).flat().map(x=>x[0])]))filter.add(new Option(t,t))
 render()
 }
-report.textContent=localStorage.lastCheck||'Check SecurityWeek and The Hacker News for new stories.'
+report.textContent=localStorage.lastCheck||'Check security news and M&A feeds. Signal Monitor releases sync on weekdays at 8 AM ET.'
 collect.onclick=async()=>{
 collect.disabled=true
 meter.hidden=false
 meter.value=0
 let start=stamp(Date.now()),added=0,checked=0,failed=[]
-const sources=['SecurityWeek','The Hacker News']
-for(let i=0;i<2;i++){
-report.textContent='Started '+start+' · Checking '+sources[i]+' ('+(i+1)+'/2)'
+const sources=['SecurityWeek','The Hacker News','Biometric Update M&A']
+for(let i=0;i<sources.length;i++){
+report.textContent='Started '+start+' · Checking '+sources[i]+' ('+(i+1)+'/'+sources.length+')'
 try{
 let result=await read('/manual?source='+i,{method:'POST',headers:{'X-Collect':'now'}})
 added+=result.added;checked+=result.checked
@@ -167,7 +173,7 @@ report.textContent='Refreshing archive…'
 let result=checked+' checked · '+added+' added'
 if(failed.length)result+=' · Unable to check '+failed.join(' and ')
 try{await refresh();if(added&&mode!==3)tabs[0].click()}catch{result+=' · Reload to refresh archive'}
-meter.value=3
+meter.value=4
 report.textContent=result+' · Started '+start+' · Finished '+stamp(Date.now())
 collect.disabled=false
 localStorage.lastCheck=report.textContent

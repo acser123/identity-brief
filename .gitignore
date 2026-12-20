@@ -1,3 +1,4 @@
 dist/
 .openai/
 .env*
+initial-signals.json

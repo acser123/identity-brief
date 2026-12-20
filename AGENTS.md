@@ -1,0 +1,1 @@
+After each completed Identity Brief improvement, build and test it, commit the source changes separately, push to acser123/identity-brief on GitHub and verify the remote commit. Keep credentials, private records, generated builds and deployment settings out of GitHub.
