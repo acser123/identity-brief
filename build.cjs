@@ -1,0 +1,1 @@
+const fs=require('fs');fs.mkdirSync('dist/server',{recursive:true});fs.writeFileSync('dist/server/index.js',fs.readFileSync('server.mjs','utf8').replace('HTML_CONTENT',()=>JSON.stringify(fs.readFileSync('index.html','utf8'))))

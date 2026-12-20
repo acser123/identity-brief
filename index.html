@@ -1,0 +1,97 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Identity Brief</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#101c35;font:16px Arial,sans-serif}main,nav,section{width:min(1100px,90%);margin:auto}nav,button,header,aside,label,footer{display:flex;align-items:center}nav{height:78px;gap:32px}strong{font-size:24px;letter-spacing:-1px;display:flex;align-items:center;gap:10px;margin-right:28px}svg{width:20px;height:20px;flex:none}strong svg{width:39px;height:43px;color:#1861ea}button,input,select{font:inherit;color:inherit;background:none;border:0}button,select{cursor:pointer}button{padding:0;gap:8px;color:#54627a}nav button{height:100%;border-bottom:3px solid transparent;padding-top:3px;font-weight:600;font-size:15px}button:hover,button.on,a:hover{color:#155ee6}.on{border-color:currentColor}label,select{border:1px solid #d6deea;border-radius:9px;padding:10px 13px;font-size:14px;gap:9px;color:#516079}label{margin-left:auto}input{width:167px;outline:none}label:focus-within{border-color:blue}header{background:#091c40;color:white;position:relative;overflow:hidden;height:228px}canvas{position:absolute;width:100%;height:100%}section{position:relative}h1{font-size:clamp(38px,5vw,62px);letter-spacing:-.05em;margin:12px 0 17px}small{font:bold 13px Arial;color:#7acfff;letter-spacing:2px}footer{gap:9px;color:#d4e3fa;font-size:15px}aside{margin:32px 0 4px;gap:12px}h2{font-size:26px;letter-spacing:-.8px;margin:0}#count{background:#edf3ff;color:#215bce;padding:4px 9px;border-radius:20px;font-size:14px}select{margin-left:auto;max-width:45%;appearance:none;padding-right:34px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23334862' stroke-width='1.6'/%3E%3C/svg%3E") right 10px center no-repeat}article{display:flex;align-items:flex-start;gap:26px;border-bottom:1px solid #dce3ed;padding:26px 0}article>svg{width:205px;height:138px;border-radius:11px}article button{margin-left:auto;padding:5px}a{color:inherit;text-decoration:none;font-size:23px;font-weight:bold;letter-spacing:-.55px;display:block;margin:10px 0 7px;line-height:1.2}p{line-height:1.48;color:#526078;margin:0 0 11px}span{font-size:13px;font-weight:600;border-radius:5px;padding:4px 8px}article footer{color:#61708a;font-size:14px}article footer b{background:#0862bb;color:white;border-radius:4px;padding:3px;font-size:11px}h3{margin:30px 0 0;color:#32517c}main{padding-bottom:70px}
+@media(max-width:800px){nav{flex-wrap:wrap;height:auto;gap:0 22px;padding-top:12px}strong{margin:0 auto 0 0;font-size:20px}label{order:0}input{width:100px}nav button{order:1;height:52px}header{height:190px}article{gap:13px;position:relative}article>svg{width:94px;height:78px}article button{position:absolute;right:0;top:20px}a{font-size:19px;margin-top:14px}p,article footer{margin-left:-107px}p{margin-top:22px}span{display:inline-block;max-width:85%}h2{font-size:21px}small{font-size:11px;letter-spacing:1px}footer{font-size:13px}canvas{opacity:.55}aside{gap:6px}select{max-width:36%}}
+.tools{display:flex;align-items:center;gap:18px;margin-top:24px;flex-wrap:wrap}.tools div{flex:1;min-width:190px;color:#526078;font-size:14px;line-height:1.55}#collect{background:#155ee6;color:white;font-weight:600;padding:12px 18px;border-radius:9px}#collect:hover{background:#124ec0}#collect:disabled{opacity:.65;cursor:progress}progress{width:100%;height:7px;accent-color:#155ee6}
+</style>
+<nav><strong><svg viewBox="0 0 40 44" fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round"><path d="M3 24C-2 -3 39 -5 37 22M7 32C10 22 4 14 16 10Q30 6 32 21L31 34M11 37C17 24 9 16 19 15Q26 14 26 23L25 31M25 36L24 40M20 21Q21 32 17 41"/></svg>Identity Brief</strong><button class=on>Latest</button><button>Archive</button><button id=saved>Saved</button><label><svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg><input type=search placeholder="Search stories…" aria-label="Search stories"></label></nav>
+<header><canvas></canvas><section><small>IAM & IDENTITY SECURITY</small><h1>Morning Brief</h1><footer id=dateLine></footer></section></header>
+<main><div class="tools"><button id="collect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11a9 9 0 1 0-2 7M21 4v7h-7"/></svg>Collect now</button><div><div role="status" id="report"></div><progress hidden max="3" aria-label="Collection progress"></progress></div></div><aside><h2>Top stories</h2><div id=count></div><select aria-label="Filter by topic"><option>All topics</option></select></aside><div id=list>Loading editions…</div></main>
+<script>
+const $=q=>document.querySelector(q),c=$('canvas'),g=c.getContext('2d')
+function wave(){
+let w=c.width=c.clientWidth*2,h=c.height=c.clientHeight*2
+for(let j=0;j<90;j++)for(let i=0;i<330;i++){
+let t=j/90,x=i/330,u=x*10+t*2,y=.52+.31*Math.sin(u)+.14*Math.sin(x*17-t*4)+.48*(t-.5)
+g.fillStyle='hsla('+(185+t*44)+',100%,66%,'+Math.max(0,(x-.18)*(.74+.45*Math.cos(u*2)))+')'
+g.beginPath();g.arc(w*x,h*y,1.1+1.6*x,0,7);g.fill()
+}}
+wave();onresize=wave
+const bookmark='M6 3H18V21L12 17L6 21Z',icon=(d,f='none')=>'<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" fill="'+f+'"><path d="'+d+'"/></svg>'
+saved.insertAdjacentHTML('afterbegin',icon(bookmark))
+let db={},mode=0,marks=JSON.parse(localStorage.marks||'[]'),search=$('input'),filter=$('select'),tabs=[...document.querySelectorAll('nav button')]
+const fmt=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{dateStyle:'full'})
+function art(i){
+let color=['#1470eb','#6733cb','#037f8c','#ad4925'][i],d=['M8 11V8A4 4 0 0 1 16 8V11M5 11H19V22H5ZM12 15V18','M12 2L21 6V12Q20 19 12 22Q4 19 3 12V6ZM8 12L11 15L16 9','M12 14A6 6 0 1 1 15 17L10 22H3V16L10 9M16 7L17 8','M2 5H22V19H2ZM5 15Q8 10 11 15M6 9A2 2 0 1 0 10 9A2 2 0 1 0 6 9M14 10H19M14 14H18'][i]
+return '<svg viewBox="0 0 200 138" preserveAspectRatio="xMidYMid slice"><rect width="200" height="138" fill="#091632"/><g stroke="'+color+'" fill="none">'+Array.from({length:34},(_,n)=>'<path d="M0 '+n*5+'H'+(n*17%58)+'l24 -24H200" opacity=".58"/><circle cx="100" cy="69" r="'+(36+n*2.7)+'" opacity=".5"/>').join('')+'<circle cx="100" cy="69" r="43" fill="'+color+'" stroke="#ffffff80"/></g><path transform="translate(68 35) scale(2.7)" fill="none" stroke="white" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" d="'+d+'"/></svg>'
+}
+function render(){
+let q=search.value.trim().toLowerCase(),latest=Object.keys(db)[0],n=0
+tabs.forEach((b,i)=>b.className=i===mode?'on':'')
+$('h1').textContent=['Morning Brief','Brief Archive','Saved Stories'][mode]
+dateLine.innerHTML=icon('M3 5H21V21H3ZM3 10H21M8 2V8M16 2V8')+(!mode&&latest?fmt(latest)+' &nbsp; · &nbsp; ':'')+'Weekdays at 8 AM ET'
+$('h2').textContent=q?'Search results':mode?'Stories':'Top stories'
+list.replaceChildren()
+for(let [day,stories] of Object.entries(db)){
+if(!mode&&!q&&day!==latest)break
+let group=false
+for(let [topic,title,desc,source,url,published] of stories){
+if(mode===2&&!marks.includes(url)||filter.selectedIndex&&filter.value!==topic||![topic,title,desc,source,day,fmt(day)].join(' ').toLowerCase().includes(q))continue
+if(!group&&(mode||q)){let heading=document.createElement('h3');heading.textContent=fmt(day);list.append(heading);group=true}
+let i=({'Data breaches':0,Authentication:1,'Access control':2,'Identity verification':3})[topic]??n%4
+let a=document.createElement('article'),yes=marks.includes(url)
+a.innerHTML=art(i)+'<div><span></span><a target="_blank" rel="noopener"></a><p></p><footer><b></b></footer></div><button>'+icon(bookmark,yes?'currentColor':'none')+'</button>'
+let tag=a.querySelector('span');tag.textContent=topic;tag.style.cssText=['color:#175bca;background:#e8f1ff','color:#7536bb;background:#f2eaff','color:#007467;background:#def6f1','color:#a8491a;background:#fff0df'][i]
+let link=a.querySelector('a');link.textContent=title;link.href=url;a.querySelector('p').textContent=desc
+a.querySelector('b').textContent=source==='The Hacker News'?'H':source[0];a.querySelector('footer').append(source+'   ·   '+(published?stamp(published):fmt(day).split(', ')[1]))
+let btn=a.querySelector('button');btn.title=yes?'Remove bookmark':'Save story';btn.className=yes?'on':'';btn.onclick=()=>{marks=yes?marks.filter(v=>v!==url):marks.concat(url);localStorage.marks=JSON.stringify(marks);render()}
+list.append(a);n++
+}}
+count.textContent=n;if(!n)list.textContent=mode===2&&!marks.length?'Bookmark a story to save it in this browser.':'No matching stories.'
+}
+tabs.forEach((b,i)=>b.onclick=()=>{mode=i;search.value='';filter.selectedIndex=0;render()})
+search.oninput=filter.onchange=render
+const collect=$('#collect'),report=$('#report'),meter=$('progress'),stamp=t=>new Date(t).toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',timeZoneName:'short'})
+async function read(url,opts){
+let res=await fetch(url,opts)
+if(!res.ok)throw Error()
+return res.json()
+}
+async function refresh(){
+let [issues,extra]=await Promise.all([read('/issues'),read('/manual')])
+let seen=new Set(Object.values(issues).flat().map(x=>x[4]))
+for(let row of extra){
+let a=JSON.parse(row.data)
+if(!seen.has(a[4]))(issues[row.day]??=[]).push(a)
+}
+db=Object.fromEntries(Object.keys(issues).sort().reverse().map(k=>[k,issues[k]]))
+filter.length=1
+for(let t of new Set(Object.values(db).flat().map(x=>x[0])))filter.add(new Option(t,t))
+render()
+}
+report.textContent=localStorage.lastCheck||'Check SecurityWeek and The Hacker News for new stories.'
+collect.onclick=async()=>{
+collect.disabled=true
+meter.hidden=false
+meter.value=0
+let start=stamp(Date.now()),added=0,checked=0,failed=[]
+const sources=['SecurityWeek','The Hacker News']
+for(let i=0;i<2;i++){
+report.textContent='Started '+start+' · Checking '+sources[i]+' ('+(i+1)+'/2)'
+try{
+let result=await read('/manual?source='+i,{method:'POST',headers:{'X-Collect':'now'}})
+added+=result.added;checked+=result.checked
+}catch{failed.push(sources[i])}
+meter.value=i+1
+}
+report.textContent='Refreshing archive…'
+let result=checked+' checked · '+added+' added'
+if(failed.length)result+=' · Unable to check '+failed.join(' and ')
+try{await refresh();if(added)tabs[0].click()}catch{result+=' · Reload to refresh archive'}
+meter.value=3
+report.textContent=result+' · Started '+start+' · Finished '+stamp(Date.now())
+collect.disabled=false
+localStorage.lastCheck=report.textContent
+}
+refresh().catch(()=>list.textContent='Could not load editions. Please reload.')
+</script></html>
