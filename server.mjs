@@ -16,10 +16,10 @@ return Response.json(result.meta.changes)
 let rows=await DB.prepare('SELECT * FROM issues ORDER BY day DESC').all()
 return Response.json(Object.fromEntries(rows.results.map(i=>[i.day,JSON.parse(i.stories)])),{headers:{'cache-control':'no-store'}})
 }}
-const feeds=[['SecurityWeek','https://www.securityweek.com/feed/'],['The Hacker News','https://feeds.feedburner.com/TheHackersNews'],['Biometric Update','https://www.biometricupdate.com/tag/acquisitions/feed']]
+const feeds=[['SecurityWeek','https://www.securityweek.com/feed/'],['The Hacker News','https://feeds.feedburner.com/TheHackersNews'],['Biometric Update','https://www.biometricupdate.com/tag/acquisitions/feed'],["IDPro", "https://idpro.org/feed/"], ["Identity Week", "https://identityweek.net/feed/"], ["Dark Reading", "https://www.darkreading.com/rss.xml"], ["Help Net Security", "https://www.helpnetsecurity.com/feed/"], ["Cybersecurity Dive", "https://www.cybersecuritydive.com/feeds/news/"]]
 function field(xml,key){
 let v=xml.split('<'+key+'>')[1]?.split('</'+key+'>')[0]||''
-return v.replace(/<!\[CDATA\[|\]\]>/g,'').replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\s+/g,' ').trim()
+return v.replace(/<!\[CDATA\[|\]\]>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/<[^>]*>/g,' ').replace(/&#(\d+);/g,(m,n)=>n<=1114111?String.fromCodePoint(n):' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\s+/g,' ').trim()
 }
 async function manual(r,db){
 await db.prepare("CREATE TABLE IF NOT EXISTS collected(url TEXT PRIMARY KEY,day TEXT,data TEXT)").run()
@@ -32,20 +32,39 @@ let res=await fetch(url,{signal:AbortSignal.timeout(14000)})
 let items=(await res.text()).split(/<item(?:\s[^>]*)?>/i).slice(1)
 if(!res.ok||!items.length)return new Response('Unavailable',{status:502})
 let day=new Date().toLocaleDateString('sv-SE',{timeZone:'America/New_York'})
-let existing=(await db.prepare('SELECT stories FROM issues').all()).results.flatMap(x=>JSON.parse(x.stories).map(a=>a[4]))
+const known=new Set()
+function repeated(title,link){
+const url=link.split(/[?#]/)[0].replace(/\/$/,'')
+const key=title.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')
+const duplicate=known.has(url)||key.length>=24&&known.has(key)
+known.add(url);known.add(key)
+return duplicate
+}
+for(const {stories} of (await db.prepare('SELECT stories FROM issues').all()).results)
+ for(const a of JSON.parse(stories))repeated(a[1],a[4])
+for(const {data} of (await db.prepare('SELECT data FROM collected').all()).results){
+ const a=JSON.parse(data);repeated(a[1],a[4])
+}
+const host=name==='The Hacker News'?'thehackernews.com':new URL(url).hostname.replace(/^www\./,'')
+const hours=['Biometric Update','IDPro','Identity Week'].includes(name)?720:feeds.indexOf(feed)>=3?168:72
 let batch=[]
 for(let item of items){
 let title=field(item,'title'),link=field(item,'link'),desc=field(item,'description').replace(/\s*\[\.\.\.\]$/,''),time=Date.parse(field(item,'pubDate'))
-if(!title||!/^https:\/\/(www\.securityweek\.com|thehackernews\.com|www\.biometricupdate\.com)\//i.test(link)||existing.includes(link)||!(time>Date.now()-(name==="Biometric Update"?720:72)*3600000&&time<=Date.now()))continue
+if(!title||!link.startsWith('https://')||!(time>Date.now()-hours*3600000&&time<=Date.now()))continue
+try{if(new URL(link).hostname.replace(/^www\./,'')!==host)continue}catch{continue}
+if(/sponsored|advertorial|partner content|floorplan|book your stand/i.test(title+' '+desc))continue
 let topic=/credential|password|passkey|phishing|authentication|2fa|\bmfa\b|login|account takeover|hijack.*account/i.test(title)?'Authentication':/access control|api key|token|oauth|sso|privilege|entra|okta|iam\b|admin takeover/i.test(title)?'Access control':/identity|identities/i.test(title)?'Identity security':''
+if(name==='Identity Week'&&!topic&&!/wallet|document fraud|biometric|verify|verification|passkey|digital id|authentication/i.test(title))continue
+if(!topic&&(iam.test(title+' '+desc)||/biometric|digital wallets?|business wallets?|identity proofing|credential theft|account takeover|\bFIDO2?\b/i.test(title+' '+desc)))topic='Identity security'
+if(topic&&/\b(launches|introduces|unveils|rolls out)\b/i.test(title))topic='Product announcements'
 if(deals.test(title)||name==='Biometric Update'){
 if(!iam.test(title+' '+desc))continue
 topic='Mergers & acquisitions'
 }
-if(!topic)continue
+if(!topic||repeated(title,link))continue
 let data=[topic,title,desc.length>260?desc.slice(0,255)+'…':desc,name,link,time]
 batch.push(db.prepare('INSERT OR IGNORE INTO collected VALUES(?,?,?)').bind(link,day,JSON.stringify(data)))
-if(batch.length===4)break
+if(batch.length===(feeds.indexOf(feed)>=3?20:4))break
 }
 let added=batch.length?(await db.batch(batch)).reduce((n,x)=>n+x.meta.changes,0):0
 return Response.json({added,checked:items.length})
@@ -66,7 +85,7 @@ let today=new Date().toLocaleDateString('sv-SE',{timeZone:'America/New_York'})
 for(let x of entries){
 let {title,date,status,id}=x,link=x.source||x.url,vendor=x.vendor||x.vendorId?.replace(/^vendor-/,'')
 if(!id||!vendor||!title||!/^https:\/\/[^/]+\//.test(link)||!/^\d{4}-\d\d-\d\d$/.test(date)||date>today||!/^(Unverified|Tentative|Verified|Confirmed|Published)$/i.test(status))continue
-let summary=String(x.what||x.summary||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim()
+let summary=String(x.what||x.summary||'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/<[^>]*>/g,' ').replace(/&#(\d+);/g,(m,n)=>n<=1114111?String.fromCodePoint(n):' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim()
 if(/^nightly$|^how to |^how |^tutorial|webinar/i.test(title)||/customer evidence/i.test(x.type||x.changeType))continue
 if(/AWS|Microsoft|IBM|Google/i.test(vendor)&&!iam.test(title))continue
 if(!iam.test(title+' '+summary)&&!/(releas|launch|adds?|introduc|support|generally available|early access|^v?\d+\.\d+|preview|announc|now available)/i.test(title))continue

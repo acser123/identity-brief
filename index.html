@@ -21,7 +21,7 @@ details footer{color:#526078}
 </style>
 <nav><strong><svg viewBox="0 0 40 44" fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round"><path d="M3 24C-2 -3 39 -5 37 22M7 32C10 22 4 14 16 10Q30 6 32 21L31 34M11 37C17 24 9 16 19 15Q26 14 26 23L25 31M25 36L24 40M20 21Q21 32 17 41"/></svg>Identity Brief</strong><button class=on>Latest</button><button>Archive</button><button id=saved>Saved</button><button>Trends</button><button>Sources</button><label><svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg><input type=search placeholder="Search stories…" aria-label="Search stories"></label></nav>
 <header><canvas></canvas><section><small>IAM & IDENTITY SECURITY</small><h1>Morning Brief</h1><footer id=dateLine></footer></section></header>
-<main><div class="tools"><button id="collect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11a9 9 0 1 0-2 7M21 4v7h-7"/></svg>Collect now</button><div><div role="status" id="report"></div><progress hidden max="4" aria-label="Collection progress"></progress></div></div><aside><h2>Top stories</h2><div id=count></div><select aria-label="Filter by topic"><option>All topics</option></select></aside><div id=list>Loading editions…</div></main>
+<main><div class="tools"><button id="collect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11a9 9 0 1 0-2 7M21 4v7h-7"/></svg>Collect now</button><div><div role="status" id="report"></div><progress hidden max="9" aria-label="Collection progress"></progress></div></div><aside><h2>Top stories</h2><div id=count></div><select aria-label="Filter by topic"><option>All topics</option></select></aside><div id=list>Loading editions…</div></main>
 <script>
 const $=q=>document.querySelector(q),c=$('canvas'),g=c.getContext('2d')
 function wave(){
@@ -111,6 +111,11 @@ const sources=new Map([
 ['The Hacker News',['https://feeds.feedburner.com/TheHackersNews',both,'Threats to credentials, accounts and access controls.']],
 ['SecurityWeek',['https://www.securityweek.com/feed/',both,'Security news and M&A Tracker coverage.']],
 ['Biometric Update',['https://www.biometricupdate.com/tag/acquisitions/feed',both,'Acquisitions involving identity providers and verification services.']],
+['IDPro',['https://idpro.org/feed/',both,'Identity architecture, governance and standards.']],
+['Identity Week',['https://identityweek.net/feed/',both,'Digital identity, biometrics and customer verification.']],
+['Dark Reading',['https://www.darkreading.com/rss.xml',both,'Enterprise identity attacks and defenses.']],
+['Help Net Security',['https://www.helpnetsecurity.com/feed/',both,'IAM research and product releases.']],
+['Cybersecurity Dive',['https://www.cybersecuritydive.com/feeds/news/',both,'Identity strategy, business news and acquisitions.']],
 ['BleepingComputer',['https://www.bleepingcomputer.com/feed/','Weekdays','Breach reports and authentication vulnerabilities.']],
 ['CISA',['https://www.cisa.gov/news-events/cybersecurity-advisories','Weekdays','Government cybersecurity advisories.']],
 ['IAM & CIAM Signal Monitor',['','Weekdays','Product announcements from the monitoring dashboard. Each entry links to its original source and includes its review status.']]
@@ -133,7 +138,7 @@ let el=document.createElement(tag);el.textContent=value;parent.append(el);return
 function link(parent,label,url){
 let a=put(parent,'a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer'
 }
-put(list,'p','Weekday collection starts at 8 AM ET. Collect now checks three live feeds. Expand a source to see its archived stories and original links.')
+put(list,'p','Weekday collection starts at 8 AM ET. Collect now checks eight live feeds. Expand a source to see its archived stories and original links.')
 for(const [name,[url,method,description]] of sources){
 let rows=groups.get(name)||[],d=put(list,'details',''),s=put(d,'summary','')
 put(s,'div',name)
@@ -202,13 +207,13 @@ filter.length=1
 for(let t of new Set(['Product announcements','Mergers & acquisitions',...Object.values(db).flat().map(x=>x[0])]))filter.add(new Option(t,t))
 render()
 }
-report.textContent=localStorage.lastCheck||'Check security news and M&A feeds. Signal Monitor releases sync on weekdays at 8 AM ET.'
+report.textContent=localStorage.lastCheck||'Check eight security, identity and M&A feeds. Signal Monitor releases sync on weekdays at 8 AM ET.'
 collect.onclick=async()=>{
 collect.disabled=true
 meter.hidden=false
 meter.value=0
 let start=stamp(Date.now()),added=0,checked=0,failed=[]
-const sources=['SecurityWeek','The Hacker News','Biometric Update M&A']
+const sources=['SecurityWeek','The Hacker News','Biometric Update M&A',"IDPro", "Identity Week", "Dark Reading", "Help Net Security", "Cybersecurity Dive"]
 for(let i=0;i<sources.length;i++){
 report.textContent='Started '+start+' · Checking '+sources[i]+' ('+(i+1)+'/'+sources.length+')'
 try{
@@ -221,7 +226,7 @@ report.textContent='Refreshing archive…'
 let result=checked+' checked · '+added+' added'
 if(failed.length)result+=' · Unable to check '+failed.join(' and ')
 try{await refresh();if(added&&mode<3)tabs[0].click()}catch{result+=' · Reload to refresh archive'}
-meter.value=4
+meter.value=sources.length+1
 report.textContent=result+' · Started '+start+' · Finished '+stamp(Date.now())
 collect.disabled=false
 localStorage.lastCheck=report.textContent
